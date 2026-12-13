@@ -79,3 +79,13 @@ export JAVA_HOME=/Library/Java/JavaVirtualMachines/zulu-21.jdk/Contents/Home   #
 - New axis values are appended on the server and never renamed (`taxonomyVersion`); the codes in `api/LabelingModels.kt`
   follow `docs/api.md`.
 - Conventional commits. Every commit uses a GitHub noreply address.
+
+## Landing
+
+This repo lands directly through the landing service (`ws ship`, `land = true` in workspace `repos.toml`; D-274): no PR, no rebase turn, GitHub is the mirror. The devbox has no JDK and no Android SDK, so the service runs no check here (the ledger says `no-tier`): `./gradlew check assembleDebug` is CI's job.
+
+- The net is the `ci` workflow on `main` (gradle check, assembleDebug, gitleaks, commit-address check): a red newest `ci` run closes the breaker and the next change ships as a PR until `main` is green. A source change under `app/` therefore lands unchecked: build it on a machine with an SDK first when it is risky, and never loosen `EveryAnswerSavesTest` to get it through.
+- A landing fires the same push workflows a merge did: `ci` and `release` (release-please: a `feat:` or `fix:` opens or updates the release PR; merging that PR cuts the release). A `docs:` or `chore:` landing releases nothing.
+- Landed commits carry the `wheelhouse@users.noreply.github.com` address, which the commit-address check accepts.
+- A change under `.github/workflows/` always stays a PR (a second reader).
+- If `ws ship` says `gh repo view failed ... Could not resolve to a Repository` for a `nytka-app/*` repo, run it as `GHGATE_OFF=1 ws ship` (the App bucket did not see `nytka-app/research`; the PAT bucket does).
